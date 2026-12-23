@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Grazie Claude</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+    <style>
+      body { width: 380px; padding: 12px; }
+      .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+      .out { white-space: pre-wrap; min-height: 60px; padding: 10px; border: 1px dashed var(--border); border-radius: 10px; background: #fafbff; unicode-bidi: plaintext; font-size: 15px; }
+      .langs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; margin-bottom: 8px; }
+      .swap { padding: 7px 9px; }
+      .site { font-size: 12px; color: var(--muted); }
+      .card { padding: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <h1><span class="logo">G</span> Grazie Claude</h1>
+      <a href="#" id="openOptions" class="muted">Settings</a>
+    </div>
+
+    <div class="card" id="keyWarning" hidden>
+      <b>Add your Claude API key</b>
+      <div class="muted">Open Settings to paste your key and pick a model.</div>
+    </div>
+
+    <div class="card">
+      <div class="switch"><span>Assistant enabled</span><input type="checkbox" id="enabled" /></div>
+      <div class="switch"><span>Grammar &amp; typo check</span><input type="checkbox" id="grammarEnabled" /></div>
+      <div class="switch"><span>Hints as you type <span class="muted">(Tab / Shift+Tab)</span></span><input type="checkbox" id="hintsEnabled" /></div>
+      <div class="switch"><span>Chat translate mode <span class="muted">(Ctrl/⌘+Enter)</span></span><input type="checkbox" id="chatTranslateMode" /></div>
+      <div class="switch"><span class="site">On <b id="host">this site</b></span><input type="checkbox" id="siteOn" /></div>
+    </div>
+
+    <div class="card">
+      <div class="langs">
+        <select id="from"></select>
+        <button class="secondary swap" id="swap" title="Swap languages">⇄</button>
+        <select id="to"></select>
+      </div>
+      <textarea id="input" dir="auto" placeholder="Type or paste text to translate… (Ctrl/⌘+Enter)"></textarea>
+      <div class="row" style="margin: 8px 0">
+        <button id="translate">Translate</button>
+        <button class="secondary" id="copy">Copy</button>
+        <span class="muted" id="tstatus"></span>
+      </div>
+      <div class="out" id="output" dir="auto"></div>
+    </div>
+    <div class="muted" id="usage"></div>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

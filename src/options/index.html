@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Grazie Claude — Settings</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+    <style>
+      body { padding: 28px 16px; }
+      main { max-width: 760px; margin: 0 auto; }
+      header { margin-bottom: 18px; }
+      .task { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 10px; align-items: center; padding: 6px 0; }
+      .task b { font-size: 13px; }
+      .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="row" style="justify-content: space-between">
+        <h1><span class="logo">G</span> Grazie Claude settings</h1>
+        <span class="muted" id="saved"></span>
+      </header>
+
+      <section class="card">
+        <h2>Claude API key</h2>
+        <div class="muted">
+          Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">platform.claude.com</a>.
+          It is stored only on this device (<code>chrome.storage.local</code>), is never synced, and is used only by the extension's background worker to call api.anthropic.com.
+        </div>
+        <label class="field" for="apiKey">API key</label>
+        <div class="row">
+          <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+          <button id="saveKey">Save</button>
+          <button class="secondary" id="test">Test</button>
+        </div>
+        <div class="status" id="keyStatus"></div>
+      </section>
+
+      <section class="card">
+        <h2>Models</h2>
+        <div class="grid2">
+          <div>
+            <label class="field" for="fastModel">Fast tasks — hints &amp; grammar</label>
+            <select id="fastModel"></select>
+            <div class="hint">Tip: Claude Haiku 5.5 makes hints appear fastest and costs least.</div>
+          </div>
+          <div>
+            <label class="field" for="qualityModel">Quality tasks — translation &amp; replies</label>
+            <select id="qualityModel"></select>
+            <div class="hint">Claude Opus 5.5 gives the most natural Iraqi dialect and Sorani.</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 10px">
+          <button class="secondary" id="refreshModels">Refresh model list</button>
+          <span class="muted" id="modelStatus"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tokens &amp; effort per feature</h2>
+        <div class="muted">Max tokens caps each response. Effort controls how hard the model thinks (lower is faster and cheaper).</div>
+        <div class="task"><span></span><span class="muted">Max tokens</span><span class="muted">Effort</span></div>
+        <div id="tasks"></div>
+      </section>
+
+      <section class="card">
+        <h2>Features</h2>
+        <div class="switch"><span>Assistant enabled</span><input type="checkbox" id="enabled" /></div>
+        <div class="switch"><span>Grammar &amp; typo check</span><input type="checkbox" id="grammarEnabled" /></div>
+        <div class="switch"><span>Hints as you type</span><input type="checkbox" id="hintsEnabled" /></div>
+        <div class="switch"><span>Chat translate mode — <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> translates your draft in place (you still press Enter to send)</span><input type="checkbox" id="chatTranslateMode" /></div>
+        <div class="grid2">
+          <div>
+            <label class="field" for="writingLang">Writing language (grammar &amp; hints)</label>
+            <select id="writingLang"></select>
+          </div>
+          <div>
+            <label class="field" for="replyTone">Reply suggestion tone</label>
+            <select id="replyTone">
+              <option value="match">Match the conversation</option>
+              <option value="friendly">Friendly</option>
+              <option value="professional">Professional</option>
+              <option value="short">Short &amp; direct</option>
+            </select>
+          </div>
+          <div>
+            <label class="field" for="translateSource">Translate from</label>
+            <select id="translateSource"></select>
+          </div>
+          <div>
+            <label class="field" for="translateTarget">Translate to (default)</label>
+            <select id="translateTarget"></select>
+          </div>
+          <div>
+            <label class="field" for="hintDebounceMs">Hint delay (ms)</label>
+            <input type="number" id="hintDebounceMs" min="200" max="5000" step="100" />
+          </div>
+          <div>
+            <label class="field" for="grammarDebounceMs">Grammar check delay (ms)</label>
+            <input type="number" id="grammarDebounceMs" min="300" max="10000" step="100" />
+          </div>
+        </div>
+        <label class="field" for="disabledSites">Disabled sites (one hostname per line)</label>
+        <textarea id="disabledSites" spellcheck="false" placeholder="mail.example.com"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Keyboard shortcuts</h2>
+        <div class="muted" style="margin-bottom: 6px">Change the global ones at <a href="#" id="shortcutsLink">chrome://extensions/shortcuts</a>.</div>
+        <table class="keys">
+          <tr><td><kbd id="k-translate">Ctrl+Shift+T</kbd></td><td>Translate selection (card) — or translate the focused field in place</td></tr>
+          <tr><td><kbd id="k-reply">Ctrl+Shift+R</kbd></td><td>Suggest 3 replies for the current chat / email</td></tr>
+          <tr><td><kbd id="k-grammar">Ctrl+Shift+G</kbd></td><td>Check grammar now / jump to the next issue</td></tr>
+          <tr><td><kbd id="k-toggle-site">Ctrl+Shift+E</kbd></td><td>Turn the assistant on/off for this site</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>Accept the next word of a hint (<kbd>Ctrl/⌘</kbd>+<kbd>→</kbd> also works)</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Accept the whole hint phrase</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Dismiss a hint or close a card</td></tr>
+          <tr><td><kbd>Enter</kbd> · <kbd>Ctrl+I</kbd> · <kbd>↑</kbd><kbd>↓</kbd></td><td>Grammar card: apply fix · ignore · previous/next issue</td></tr>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Reply card: insert suggestion · Translate card: switch to English / Iraqi / Kurdish</td></tr>
+          <tr><td><kbd>Ctrl+C</kbd> · <kbd>Ctrl+S</kbd> · <kbd>Ctrl+Enter</kbd></td><td>Copy · swap target language · replace selection with translation</td></tr>
+          <tr><td><kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd></td><td>In chat translate mode: translate your draft before sending</td></tr>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>
