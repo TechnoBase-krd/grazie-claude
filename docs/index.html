@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grazie Claude: grammar, hints & translation for Chrome</title>
+<link rel="icon" href="assets/logo.svg" />
+<style>
+  body { margin: 0; font: 17px/1.6 -apple-system, "Segoe UI", system-ui, "Noto Sans Arabic", sans-serif; color: #1c2024; background: #f7f8fc; }
+  header { text-align: center; padding: 64px 20px 32px; }
+  header img { width: 84px; height: 84px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, #4b5bf5, #8a3ffc); -webkit-background-clip: text; color: transparent; }
+  .lead { color: #4a5162; max-width: 640px; margin: 0 auto; }
+  main { max-width: 1000px; margin: 0 auto; padding: 0 20px 60px; }
+  .shots img { width: 100%; border-radius: 16px; box-shadow: 0 20px 60px rgba(30,30,80,.12); margin: 20px 0; display: block; }
+  section { background: #fff; border-radius: 16px; padding: 24px 28px; margin: 24px 0; box-shadow: 0 0 0 1px #e6e8ee; }
+  h2 { font-size: 22px; margin: 0 0 10px; }
+  kbd { font: 600 13px/1 system-ui; color: #4b5bf5; border: 1px solid #b9c0fb; border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; background: #fff; }
+  td { padding: 6px 12px 6px 0; vertical-align: top; }
+  footer { text-align: center; color: #6b7280; padding: 30px; font-size: 15px; }
+  a { color: #4b5bf5; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.svg" alt="" />
+  <h1>Write better. <em>Chat in any language.</em></h1>
+  <p class="lead">A Chrome extension that fixes grammar and typos, gives hints as you type, translates between English, Iraqi Arabic (عراقي) and Kurdish Sorani (کوردی), and suggests replies, powered by Claude with your own API key.</p>
+</header>
+<main>
+  <div class="shots">
+    <img src="assets/screenshot-3.png" alt="Translate your chat message to Iraqi Arabic or Kurdish" />
+    <img src="assets/screenshot-4.png" alt="Translate any message by hovering it" />
+    <img src="assets/screenshot-1.png" alt="Grammar and typo fixes" />
+    <img src="assets/screenshot-5.png" alt="Reply suggestions" />
+  </div>
+
+  <section>
+    <h2>Getting started</h2>
+    <ol>
+      <li>Install the extension from the Chrome Web Store.</li>
+      <li>The settings page opens: paste your Claude API key (from <a href="https://platform.claude.com/settings/keys">platform.claude.com</a>) and click <b>Test</b>.</li>
+      <li>Start typing in any text box: Messenger, WhatsApp Web, Telegram, Gmail, Facebook…</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Keyboard shortcuts <span style="font-weight:400;color:#6b7280;font-size:15px">(Mac: Control key)</span></h2>
+    <table>
+      <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Translate the message under the mouse, the selection, or your draft</td></tr>
+      <tr><td><kbd>Ctrl+Shift+R</kbd></td><td>Suggest 3 replies</td></tr>
+      <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Check grammar / next issue</td></tr>
+      <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Turn on/off for this site</td></tr>
+      <tr><td><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></td><td>Accept a word / the whole hint</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Support</h2>
+    <p>Found a bug or have a question? <a href="https://github.com/TechnoBase-krd/grazie-claude/issues">Open an issue on GitHub</a>.</p>
+  </section>
+</main>
+<footer><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/TechnoBase-krd/grazie-claude">Source code</a></footer>
+</body>
+</html>

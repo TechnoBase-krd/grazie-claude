@@ -1,0 +1,241 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Store scenes</title>
+<style>
+  :root { --accent: #4b5bf5; --violet: #8a3ffc; --ink: #1c2024; --muted: #8b93a7; --line: #e6e8ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  html, body {
+    font: 16px/1.45 -apple-system, "SF Pro Text", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 700px at 85% 10%, #efeaff 0%, rgba(239,234,255,0) 60%),
+                radial-gradient(900px 600px at 0% 100%, #e7ecff 0%, rgba(231,236,255,0) 60%), #f7f8fc;
+  }
+  .scene { display: none; width: 1280px; height: 800px; padding: 64px 72px; gap: 56px; align-items: center; }
+  .scene.on { display: flex; }
+  .copy { width: 400px; flex: none; }
+  .logo { width: 56px; height: 56px; margin-bottom: 28px; }
+  h1 { font-size: 44px; line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.02em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--violet)); -webkit-background-clip: text; color: transparent; }
+  .copy p { font-size: 19px; color: #4a5162; margin: 0 0 26px; }
+  .keys { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: #4a5162; font-size: 15px; }
+  kbd { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/1 -apple-system, system-ui, sans-serif; color: var(--accent);
+        background: #fff; border: 1.5px solid #b9c0fb; border-radius: 9px; padding: 9px 12px; box-shadow: 0 2px 0 #d9ddfd; }
+  .stage { flex: 1; height: 100%; position: relative; display: grid; place-items: center; }
+
+  /* app window chrome */
+  .win { width: 640px; background: #fff; border-radius: 18px; box-shadow: 0 30px 80px rgba(30,30,80,.16), 0 0 0 1px rgba(20,20,60,.05); overflow: hidden; }
+  .bar { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #fbfbfd; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; } .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+  .bar .t { margin-left: 12px; color: var(--muted); font-size: 13px; }
+  .body { padding: 26px 28px; position: relative; }
+
+  /* extension UI (same look as the real overlay) */
+  .ul { background: rgba(229,72,77,.14); border-bottom: 2.5px solid #e5484d; border-radius: 2px; }
+  .ul.p { background: rgba(245,165,36,.14); border-color: #f5a524; }
+  .pop { position: absolute; background: #fff; border-radius: 14px; padding: 10px; min-width: 250px;
+         box-shadow: 0 14px 40px rgba(16,24,40,.18), 0 0 0 1px rgba(16,24,40,.06); font-size: 15px; z-index: 5; }
+  .pop .label { color: var(--muted); font-size: 13px; padding: 4px 8px 4px; display: flex; justify-content: space-between; gap: 16px; }
+  .pop .item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; color: #3e4ccf; }
+  .pop .item.sel { background: #eef0ff; }
+  .pop .n { color: var(--muted); font-size: 13px; min-width: 14px; }
+  .pop .orig { text-decoration: line-through; color: #b4535a; }
+  .pop .row { display: flex; gap: 8px; padding: 8px 6px 2px; align-items: center; }
+  .btn { border: 1.5px solid #d6dafc; color: #3e4ccf; border-radius: 9px; padding: 6px 11px; font: 600 13px/1.2 -apple-system, system-ui, sans-serif; background: #fff; }
+  .btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.ghost { border-color: transparent; color: #6b7280; }
+  .mini { font: 600 11px/1 system-ui; color: #6b7280; border: 1px solid #e3e5ea; border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; }
+  .check { margin-left: auto; color: #30a46c; font-weight: 700; }
+  .out { padding: 10px; font-size: 18px; unicode-bidi: plaintext; }
+  .ghosttxt { color: #a3a9bb; }
+  .gk { font: 600 11px/1 system-ui; color: #5a67f2; border: 1px solid #b9c0fb; border-radius: 5px; padding: 2px 5px; margin-left: 6px; vertical-align: 2px; }
+  .badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 12px system-ui; box-shadow: 0 3px 10px rgba(75,91,245,.35); }
+  .badge.ok { background: #30a46c; } .badge.n { background: var(--accent); }
+  .ticon { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(75,91,245,.35); }
+  .ticon svg { width: 15px; height: 15px; }
+
+  /* editor */
+  .editor { font-size: 19px; line-height: 1.75; min-height: 150px; }
+  .caret { display: inline-block; width: 2px; height: 22px; background: var(--accent); vertical-align: -4px; margin: 0 1px; animation: none; }
+
+  /* chat */
+  .chat { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 8px; }
+  .msg { max-width: 72%; padding: 10px 14px; border-radius: 18px; font-size: 17px; background: #f0f1f5; unicode-bidi: plaintext; }
+  .msg.me { align-self: flex-end; background: linear-gradient(135deg, #5865f7, #8a3ffc); color: #fff; }
+  .msg.hl { outline: 2.5px solid rgba(75,91,245,.45); outline-offset: 3px; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#f6c177,#eb6f92); flex: none; }
+  .composer { display: flex; align-items: center; gap: 12px; padding: 14px 18px 18px; position: relative; }
+  .input { flex: 1; background: #f0f1f5; border-radius: 22px; padding: 11px 16px; font-size: 17px; unicode-bidi: plaintext; }
+  .send { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
+  .icons { position: absolute; right: 64px; top: -22px; display: flex; gap: 6px; }
+  .cursor { position: absolute; width: 22px; height: 22px; z-index: 9; }
+
+  /* popup */
+  .popup { width: 360px; background: #fff; border-radius: 16px; box-shadow: 0 30px 80px rgba(30,30,80,.16), 0 0 0 1px rgba(20,20,60,.05); padding: 16px; }
+  .sw { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 15px; }
+  .tog { width: 38px; height: 22px; border-radius: 11px; background: var(--accent); position: relative; }
+  .tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .tog.off { background: #d1d5db; } .tog.off::after { right: auto; left: 3px; }
+
+  /* promo tiles */
+  .promo { display: none; width: 440px; height: 280px; padding: 30px; color: #fff; background: linear-gradient(135deg, #5865f7, #8a3ffc); position: relative; overflow: hidden; }
+  .promo.on { display: block; }
+  .promo h2 { font-size: 30px; line-height: 1.1; margin: 18px 0 10px; letter-spacing: -.01em; }
+  .promo p { margin: 0; font-size: 16px; opacity: .92; }
+  .promo .langs { position: absolute; bottom: 26px; left: 30px; display: flex; gap: 8px; }
+  .promo .chip { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; }
+  .promo .ring { position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="tr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c.6 3.4 3 6.3 6 7.6"/><path d="M11 5c-.6 3.6-3.1 6.6-6.5 8"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/></g></symbol>
+  <symbol id="ptr" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1 4 8-3 1-4-8-5 5z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- 1 · Grammar -->
+<section class="scene" data-s="1">
+  <div class="copy">
+    <img class="logo" src="logo.svg" />
+    <h1>Fix <em>grammar &amp; typos</em> as you write</h1>
+    <p>Mistakes are underlined in any text box. Click one, press Enter, done.</p>
+    <div class="keys"><kbd>Enter</kbd> apply <kbd>Ctrl I</kbd> ignore <kbd>↑ ↓</kbd> next</div>
+  </div>
+  <div class="stage">
+    <div class="win">
+      <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">New message</span></div>
+      <div class="body">
+        <div class="editor">Be more <span class="ul">confedent</span><span class="ul p">,</span> when writing. It detects and suggests fixes for <span class="ul">mistaks</span> in <span class="ul">you text</span> before you hit send.</div>
+        <div class="pop" style="left: 92px; top: 108px">
+          <div class="label"><span>Fix spelling</span><span>1/4</span></div>
+          <div class="item sel"><span class="orig">confedent</span> confident</div>
+          <div class="row"><span class="btn">Apply <span class="mini">↵</span></span><span class="btn ghost">Ignore <span class="mini">Ctrl+I</span></span><span class="btn ghost">Always ignore</span></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:96px"><div class="badge n">4</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Hints -->
+<section class="scene" data-s="2">
+  <div class="copy">
+    <img class="logo" src="logo.svg" />
+    <h1>Get <em>hints</em> as you type</h1>
+    <p>Smart completions appear after a short pause. Accept a word or the whole phrase.</p>
+    <div class="keys"><kbd>⇥ Tab</kbd> one word <kbd>⇧ Shift + Tab</kbd> whole phrase</div>
+  </div>
+  <div class="stage">
+    <div class="win">
+      <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">Project update</span></div>
+      <div class="body">
+        <div class="editor">Hi team, quick update on the launch. Boost your productivity and creativity with suggestions for words and phrases that will help you to get the job done<span class="caret"></span><span class="ghosttxt"> faster and with less effort</span><span class="gk">Tab</span></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:18px"><div class="badge ok">✓</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Translate my message -->
+<section class="scene" data-s="3">
+  <div class="copy">
+    <img class="logo" src="logo.svg" />
+    <h1>Type in English, send in <em>عراقي</em> or <em>کوردی</em></h1>
+    <p>Click the translate icon above any chat box (Messenger, WhatsApp, Telegram…) and pick a language.</p>
+    <div class="keys"><kbd>⌃ ⇧ T</kbd> translate my draft</div>
+  </div>
+  <div class="stage">
+    <div class="win" style="width:600px">
+      <div class="bar"><div class="who"><div class="av"></div><b style="font-size:15px">Ahmed</b></div></div>
+      <div class="chat" style="padding-bottom: 176px">
+        <div class="msg">هلو! شلونك؟ شكو ماكو اليوم؟</div>
+        <div class="msg me">All good, just finished work 😄</div>
+        <div class="msg">خوش، تجي ويانا باچر؟</div>
+      </div>
+      <div class="composer">
+        <div class="input">Sure! What time should we meet tomorrow?</div><div class="send"></div>
+        <div class="icons"><div class="ticon"><svg><use href="#tr"/></svg></div><div class="badge ok">✓</div></div>
+        <div class="pop" style="right: 44px; bottom: 102px; min-width: 230px">
+          <div class="label"><span>Translate my text to</span><span>1–3</span></div>
+          <div class="item"><span class="n">1</span>English</div>
+          <div class="item sel"><span class="n">2</span>عراقي<span class="check">✓</span></div>
+          <div class="item"><span class="n">3</span>کوردی</div>
+        </div>
+        <svg class="cursor" style="right: 82px; top: 2px"><use href="#ptr"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Understand any message -->
+<section class="scene" data-s="4">
+  <div class="copy">
+    <img class="logo" src="logo.svg" />
+    <h1>Understand <em>any message</em> instantly</h1>
+    <p>Hover over a message, post or comment and press the shortcut. No copy-paste, no selecting.</p>
+    <div class="keys"><kbd>⌃ ⇧ T</kbd> translate message <kbd>1 2 3</kbd> switch language</div>
+  </div>
+  <div class="stage">
+    <div class="win" style="width:600px">
+      <div class="bar"><div class="who"><div class="av" style="background:linear-gradient(135deg,#7dd3fc,#6366f1)"></div><b style="font-size:15px">Karwan</b></div></div>
+      <div class="chat" style="padding-bottom: 210px; position: relative">
+        <div class="msg me">Are we still on for the meeting?</div>
+        <div class="msg hl" style="font-size:18px">سڵاو! ئایا دەتوانیت سبەی کاتژمێر ١٠ بێیت بۆ کۆبوونەوەکە؟</div>
+        <svg class="cursor" style="left: 250px; top: 112px"><use href="#ptr"/></svg>
+        <div class="pop" style="left: 24px; top: 150px; width: 400px">
+          <div class="label"><span>Translate</span><span>Done</span></div>
+          <div class="row" style="padding-top:2px"><span class="btn on">1 · English</span><span class="btn">2 · عراقي</span><span class="btn">3 · کوردی</span></div>
+          <div class="out">Hi! Can you come to the meeting tomorrow at 10?</div>
+          <div class="row"><span class="btn">Copy <span class="mini">Ctrl+C</span></span><span class="btn ghost">Swap <span class="mini">Ctrl+S</span></span><span class="btn ghost">Close <span class="mini">Esc</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Replies -->
+<section class="scene" data-s="5">
+  <div class="copy">
+    <img class="logo" src="logo.svg" />
+    <h1>Reply in <em>one keystroke</em></h1>
+    <p>Three ready-to-send replies that match the conversation's language and tone, including Iraqi dialect.</p>
+    <div class="keys"><kbd>⌃ ⇧ R</kbd> suggest replies <kbd>1 2 3</kbd> insert</div>
+  </div>
+  <div class="stage">
+    <div class="win" style="width:600px">
+      <div class="bar"><div class="who"><div class="av"></div><b style="font-size:15px">Ahmed</b></div></div>
+      <div class="chat" style="padding-bottom: 196px">
+        <div class="msg">هلو حبيبي، تگدر تجي باچر الساعة ١٠ للاجتماع؟</div>
+      </div>
+      <div class="composer">
+        <div class="input" style="color:#a3a9bb">Aa</div><div class="send"></div>
+        <div class="pop" style="left: 18px; bottom: 74px; width: 440px">
+          <div class="label"><span>Reply suggestions</span><span>1–3 insert · Esc</span></div>
+          <div class="item sel" dir="auto"><span class="n">1</span>إي أكيد، أجي باچر الساعة ١٠ ✅</div>
+          <div class="item" dir="auto"><span class="n">2</span>خوش، بس ممكن نخليها الساعة ١١؟</div>
+          <div class="item" dir="auto"><span class="n">3</span>آسف ما أگدر باچر، شوكت يناسبك غير يوم؟</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- small promo tile 440x280 -->
+<section class="promo" data-s="promo">
+  <div class="ring"></div>
+  <img src="logo.svg" style="width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))" />
+  <h2>Write better.<br />Chat in any language.</h2>
+  <p>Grammar fixes · typing hints · translation · replies</p>
+  <div class="langs"><span class="chip">English</span><span class="chip">عراقي</span><span class="chip">کوردی</span></div>
+</section>
+
+<script>
+  const s = new URLSearchParams(location.search).get("s") || "1";
+  document.querySelectorAll("[data-s]").forEach((el) => el.classList.toggle("on", el.dataset.s === s));
+  if (s === "promo") { document.documentElement.style.background = "none"; document.documentElement.style.width = document.body.style.width = "440px"; document.documentElement.style.height = document.body.style.height = "280px"; }
+</script>
+</body>
+</html>

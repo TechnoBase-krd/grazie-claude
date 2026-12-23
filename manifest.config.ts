@@ -7,8 +7,12 @@ export default defineManifest({
   version: "1.0.0",
   description:
     "Fix grammar and typos, get hints as you type, translate English, Iraqi Arabic and Kurdish Sorani, and get reply ideas. Uses Claude.",
-  icons: { 16: "icons/icon16.png", 48: "icons/icon48.png", 128: "icons/icon128.png" },
-  action: { default_popup: "src/popup/index.html", default_title: "Grazie Claude" },
+  icons: { 16: "icons/icon16.png", 32: "icons/icon32.png", 48: "icons/icon48.png", 128: "icons/icon128.png" },
+  action: {
+    default_popup: "src/popup/index.html",
+    default_title: "Grazie Claude",
+    default_icon: { 16: "icons/icon16.png", 32: "icons/icon32.png", 48: "icons/icon48.png" },
+  },
   options_page: "src/options/index.html",
   background: { service_worker: "src/background/index.ts", type: "module" },
   permissions: ["storage", "contextMenus", "activeTab"],

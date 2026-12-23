@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "release": "node scripts/release.mjs",
-    "zip": "node scripts/release.mjs --no-bump"
+    "zip": "node scripts/release.mjs --no-bump",
+    "assets": "node scripts/store-assets.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"
