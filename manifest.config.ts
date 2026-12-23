@@ -6,7 +6,7 @@ export default defineManifest({
   short_name: "Grazie Claude",
   version: "1.0.0",
   description:
-    "Fix grammar and typos, get hints as you type, translate between English, Arabic and Kurdish Sorani, and get reply suggestions, powered by Claude.",
+    "Fix grammar and typos, get hints as you type, translate English, Iraqi Arabic and Kurdish Sorani, and get reply ideas. Uses Claude.",
   icons: { 16: "icons/icon16.png", 48: "icons/icon48.png", 128: "icons/icon128.png" },
   action: { default_popup: "src/popup/index.html", default_title: "Grazie Claude" },
   options_page: "src/options/index.html",
