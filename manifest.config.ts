@@ -4,7 +4,7 @@ export default defineManifest({
   manifest_version: 3,
   name: "Grazie Claude — Grammar, Hints & Translate",
   short_name: "Grazie Claude",
-  version: "1.0.0",
+  version: "1.0.1",
   description:
     "Fix grammar and typos, get hints as you type, translate English, Iraqi Arabic and Kurdish Sorani, and get reply ideas. Uses Claude.",
   icons: { 16: "icons/icon16.png", 32: "icons/icon32.png", 48: "icons/icon48.png", 128: "icons/icon128.png" },

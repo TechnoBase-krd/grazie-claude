@@ -86,12 +86,13 @@ const MENU: { id: string; title: string; target?: Exclude<Lang, "auto">; context
   { id: "tr-iq", title: "Translate to Iraqi Arabic (عراقي)", target: "iq" },
   { id: "tr-ckb", title: "Translate to Kurdish Sorani (کوردی)", target: "ckb" },
   { id: "tr-en", title: "Translate to English", target: "en" },
+  { id: "reply", title: "Suggest replies (Ctrl+Shift+R)" },
   { id: "fix", title: "Fix grammar of selection", contexts: ["selection", "editable"] as ["selection", "editable"] },
 ];
 
 chrome.runtime.onInstalled.addListener((details) => {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: "root", title: "Grazie Claude · translate this message", contexts: ["all"] });
+    chrome.contextMenus.create({ id: "root", title: "Grazie Claude · translate or reply", contexts: ["all"] });
     for (const m of MENU) chrome.contextMenus.create({ id: m.id, parentId: "root", title: m.title, contexts: m.contexts ?? ["all"] });
   });
   if (details.reason === "install") chrome.runtime.openOptionsPage();
@@ -101,6 +102,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   const m = MENU.find((x) => x.id === info.menuItemId);
   if (!m || !tab?.id) return;
   const text = info.selectionText ?? "";
-  if (m.target) void toActiveTab({ type: "ctx-translate", target: m.target, text }, tab.id);
+  if (m.id === "reply") void toActiveTab({ type: "cmd", command: "reply" }, tab.id);
+  else if (m.target) void toActiveTab({ type: "ctx-translate", target: m.target, text }, tab.id);
   else void toActiveTab({ type: "ctx-grammar", text }, tab.id);
 });
